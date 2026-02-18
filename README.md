@@ -87,9 +87,56 @@ sensor.czas_do_rozladowania_magazynu
 
 
 ### 4. Tworzymy automatyzację, która będzie resetować naszą "wirtualną" pojemność batt. po pełnym jej naładowaniu
+Pierwsza automatyzacja
+
+        alias: "Bateria: Aktualizuj pozostałą pojemność Ah"
+        description: Odejmuje zużycie energii Ah co minutę od wirtualnego licznika Ah.
+        triggers:
+          - minutes: /1
+            trigger: time_pattern
+        conditions: []
+        actions:
+          - variables:
+              current_power: "{{ states('sensor.92b325xxxxxxxxx_battery_discharge_power') | float(0) }}"
+              voltage: "{{ states('sensor.dessmonitor_battery_voltage') | float(0) }}"
+              ah_per_minute: "{{ (current_power / voltage / 60) if voltage > 0 else 0 }}"
+              current_ah: "{{ states('input_number.bateria_pozostala_pojemnosc_ah') | float(0) }}"
+              new_ah_value: "{{ [0, current_ah - ah_per_minute] | max }}"
+          - target:
+              entity_id: input_number.bateria_pozostala_pojemnosc_ah
+            data:
+              value: "{{ new_ah_value | round(2) }}"
+            action: input_number.set_value
+        mode: single
 
 
 
+Druga automatyzacja
+
+
+        alias: "Bateria: Kalibracja 100% pojemności Ah"
+        description: >-
+          Resetuje wirtualną pojemność Ah do 314, gdy bateria jest pełna (powyżej  54.8V).
+        triggers:
+          - entity_id: sensor.dessmonitor_battery_voltage
+            above: 54.8
+            trigger: numeric_state
+        conditions: []
+        actions:
+          - target:
+              entity_id: input_number.bateria_pozostala_pojemnosc_ah
+            data:
+              value: 314
+            action: input_number.set_value
+          - action: notify.persistent_notification
+            metadata: {}
+            data:
+              message: reset wirtualnej batt do 100%
+        mode: single
+
+
+
+To wszystko, po zapisaniu tych kroków polecam zrestartować całego Home Assistanta.
 
 
 
