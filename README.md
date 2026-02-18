@@ -28,8 +28,8 @@ Należy poniższy kod wkleić w odpowiednim miejscu oraz kod automatyzacji i pom
 Reszta opisu co jest od czego to już zawarta w kodzie.
 
 
-### Kod do wklejenia w configuration.yaml w sensory
-
+### 1. Kod do wklejenia w configuration.yaml w sensory
+Niezbędny bedzie jakiś edytor plików, np File Editor, następnie po wklejeniu zapisujemy i sprawdzamy czy nie ma błedów (przez narzedzia developerskie). Jak jest wszustko ok, to restartujemy całość.
 
 
     - sensor:
@@ -40,7 +40,7 @@ Reszta opisu co jest od czego to już zawarta w kodzie.
           {# --- KONFIGURACJA --- #}
           {% set v_min = 49.0 %}
           {% set v_curr = states('sensor.dessmonitor_battery_voltage') | float(0) %}
-          {% set power_w = states('sensor.92b32505105562_battery_discharge_power') | float(0) %}
+          {% set power_w = states('sensor.92b325xxxxxxxx_battery_discharge_power') | float(0) %}
           
           {# Pobieramy dynamiczną pojemność z Input Number #}
           {% set current_ah = states('input_number.bateria_pozostala_pojemnosc_ah') | float(0) %}
@@ -63,6 +63,41 @@ Reszta opisu co jest od czego to już zawarta w kodzie.
         attributes:
           est_capacity_ah: "{{ states('input_number.bateria_pozostala_pojemnosc_ah') }}"
           total_capacity_ah_nominal: 314
+
+
+### 3. Tworzymy dwóch pomocników i sprawdzamy czy trzeci już istnieje:
+Ustawienia/Urządzenia oraz usługi/Pomocnicy
+
+#### Bateria Pozostała Pojemność Ah (Typ=Liczba)
+input_number.bateria_pozostala_pojemnosc_ah
+<img width="677" height="881" alt="image" src="https://github.com/user-attachments/assets/2eb0dd67-1fb6-4774-b761-63429da4a59d" />
+
+#### Bateria Zużycie Sumaryczne (Typ=Całka Riemanna)
+sensor.bateria_zuzycie_sumaryczne
+
+<img width="517" height="814" alt="image" src="https://github.com/user-attachments/assets/59ebe72c-abab-485d-aeed-af2017b2f9fc" />
+<img width="512" height="807" alt="image" src="https://github.com/user-attachments/assets/b8485399-5e48-417a-927c-4d34eec640d5" />
+
+
+#### Czas do rozładowania baterii (Typ=template)
+Pomocnik powinien już być dostępny po wklejeniu i zapisaniu kodu z pkt.1 (tylko zweryfikować)
+sensor.czas_do_rozladowania_magazynu
+
+<img width="497" height="648" alt="image" src="https://github.com/user-attachments/assets/27208b7c-7daa-4bd8-99d0-a2205e2fbeb2" />
+
+
+### 4. Tworzymy automatyzację, która będzie resetować naszą "wirtualną" pojemność batt. po pełnym jej naładowaniu
+
+
+
+
+
+
+
+
+
+
+
 
 
 
