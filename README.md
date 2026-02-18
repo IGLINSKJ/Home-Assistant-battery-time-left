@@ -23,7 +23,46 @@ Tak naprawdę można to wyświetlić jak się tylko chce, można też na bazie t
 
 <img width="402" height="112" alt="image" src="https://github.com/user-attachments/assets/a77215b6-3044-44e1-bc53-871e962299e3" />
 
-### Kod do wklejenia w configuration.yaml
+# Jak to wdrożyć?
+Należy poniższy kod wkleić w odpowiednim miejscu oraz kod automatyzacji i pomocników również. Nazwy sensorów podmienić na własne odczytane z Waszych integracji z falownikiem.
+Reszta opisu co jest od czego to już zawarta w kodzie.
+
+
+### Kod do wklejenia w configuration.yaml w sensory
+
+
+
+    - sensor:
+      - name: "Czas do rozładowania baterii"
+        unique_id: bateria_czas_realny
+        icon: mdi:battery-clock
+        state: >
+          {# --- KONFIGURACJA --- #}
+          {% set v_min = 49.0 %}
+          {% set v_curr = states('sensor.dessmonitor_battery_voltage') | float(0) %}
+          {% set power_w = states('sensor.92b32505105562_battery_discharge_power') | float(0) %}
+          
+          {# Pobieramy dynamiczną pojemność z Input Number #}
+          {% set current_ah = states('input_number.bateria_pozostala_pojemnosc_ah') | float(0) %}
+
+          {# --- LOGIKA CZASU --- #}
+          {% if power_w > 15 and v_curr > v_min and current_ah > 0 %}
+            {% set current_wh = current_ah * v_curr %}
+            {% set total_seconds = (current_wh / power_w) * 3600 %}
+            
+            {% set hours = (total_seconds // 3600) | int %}
+            {% set minutes = ((total_seconds % 3600) // 60) | int %}
+            {% set seconds = (total_seconds % 60) | int %}
+            
+            {{ "%02d:%02d:%02d" | format(hours, minutes, seconds) }}
+          {% elif current_ah <= 0 %}
+            Pusta (49V)
+          {% else %}
+            Brak poboru / Ładowanie
+          {% endif %}
+        attributes:
+          est_capacity_ah: "{{ states('input_number.bateria_pozostala_pojemnosc_ah') }}"
+          total_capacity_ah_nominal: 314
 
 
 
